@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - YeneHealth{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+    
+    @keyframes rotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .hero-section > * {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .hero-section h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1.5rem;
+        animation: fadeIn 1s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .feature-box {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        border: 2px solid transparent;
+    }
+    
+    .feature-box:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        border-color: var(--primary);
+    }
+    
+    .feature-box i {
+        display: block;
+        margin-bottom: 1rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .feature-box:hover i {
+        transform: scale(1.2) rotate(5deg);
+    }
+    
+    .feature-box h5 {
+        color: var(--dark);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-box p {
+        color: var(--gray);
+        font-size: 0.95rem;
+        margin: 0;
+    }
+    
+    .step-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .step-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .step-card:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .step-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+    }
+    
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .info-alert {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border: 2px solid var(--primary-light);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+    
+    .info-alert ul {
+        list-style: none;
+        padding-left: 0;
+    }
+    
+    .info-alert li {
+        padding: 0.5rem 0;
+        padding-left: 1.5rem;
+        position: relative;
+    }
+    
+    .info-alert li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: var(--success);
+        font-weight: bold;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 1rem 3rem;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .health-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .health-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .text-pink {
+        color: #EC4899;
+    }
+    
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60%;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <h1 class="display-4 mb-4">Welcome to YeneHealth</h1>
+    <p class="lead mb-4" style="font-size: 1.5rem; color: var(--dark);">Your Personalized Health Article Recommendation System</p>
+    <p class="mb-5" style="font-size: 1.2rem; color: var(--gray);">Tailored health insights for everyone - Men, Women, and All Health Journeys</p>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-11">
+            <div class="card shadow-lg" style="border: none; border-radius: 20px;">
+                <div class="card-body p-5">
+                    <h3 class="mb-4" style="font-weight: 700;">Get Started with Personalized Health Insights</h3>
+                    <p class="mb-5" style="color: var(--gray); font-size: 1.1rem;">We provide tailored health articles based on your unique health profile, conditions, and wellness goals.</p>
+                    
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-3">
+                            <div class="feature-box">
+                                <i class="fas fa-venus-mars fa-3x text-primary"></i>
+                                <h5>Gender-Specific Care</h5>
+                                <p>Customized recommendations for male and female health needs</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="feature-box">
+                                <i class="fas fa-heartbeat fa-3x text-danger"></i>
+                                <h5>Health Conditions</h5>
+                                <p>Content relevant to your specific health conditions</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="feature-box">
+                                <i class="fas fa-dumbbell fa-3x text-success"></i>
+                                <h5>Fitness Goals</h5>
+                                <p>Articles aligned with your fitness objectives</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="feature-box">
+                                <i class="fas fa-book-medical fa-3x text-info"></i>
+                                <h5>Expert Articles</h5>
+                                <p>Curated from PubMed's medical database</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row justify-content-center mb-5">
+                        <div class="col-md-10">
+                            <div class="info-alert">
+                                <h5 style="color: var(--primary); font-weight: 600; margin-bottom: 1rem;">
+                                    <i class="fas fa-info-circle"></i> Our system supports:
+                                </h5>
+                                <ul class="mb-0">
+                                    <li><strong>Women:</strong> Menstrual cycle tracking, pregnancy, menopause, and women's health conditions</li>
+                                    <li><strong>Men:</strong> Male-specific health concerns, fitness, and wellness</li>
+                                    <li><strong>Everyone:</strong> General health, chronic conditions, mental health, and lifestyle management</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="{{ url_for('frontend.profile') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus"></i> Set Up Your Health Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <h2 class="text-center section-title">How It Works</h2>
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h5>Create Profile</h5>
+                <p>Share your health information, conditions, and goals</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h5>Track Health</h5>
+                <p>Update symptoms, medications, and health metrics</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h5>Get Recommendations</h5>
+                <p>Receive personalized health articles</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="step-card">
+                <div class="step-number">4</div>
+                <h5>Improve Health</h5>
+                <p>Learn and apply insights to your wellness journey</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <h2 class="text-center section-title">Personalized for Your Needs</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="health-card h-100">
+                <h4 class="card-title text-pink mb-4"><i class="fas fa-female"></i> Women's Health</h4>
+                <ul style="line-height: 2;">
+                    <li>Menstrual cycle tracking and phase-based recommendations</li>
+                    <li>Pregnancy and fertility guidance</li>
+                    <li>Menopause support and symptom management</li>
+                    <li>Women-specific health conditions (PCOS, endometriosis, etc.)</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="health-card h-100">
+                <h4 class="card-title text-primary mb-4"><i class="fas fa-male"></i> Men's Health</h4>
+                <ul style="line-height: 2;">
+                    <li>Prostate health and screening information</li>
+                    <li>Testosterone and hormonal health</li>
+                    <li>Male-specific fitness and nutrition advice</li>
+                    <li>Men's mental health and wellness</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

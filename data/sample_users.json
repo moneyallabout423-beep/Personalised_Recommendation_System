@@ -1,0 +1,34 @@
+{
+  "users": [
+    {
+      "user_id": "user001",
+      "age": 28,
+      "cycle_length": 28,
+      "current_cycle_day": 14,
+      "current_phase": "ovulatory",
+      "health_conditions": ["PCOS"],
+      "current_symptoms": ["bloating", "mood_swings"],
+      "preferences": ["nutrition", "exercise", "fertility"]
+    },
+    {
+      "user_id": "user002",
+      "age": 32,
+      "cycle_length": 30,
+      "current_cycle_day": 5,
+      "current_phase": "menstrual",
+      "health_conditions": [],
+      "current_symptoms": ["cramps", "fatigue", "headache"],
+      "preferences": ["pain relief", "self-care", "nutrition"]
+    },
+    {
+      "user_id": "default_user",
+      "age": 25,
+      "cycle_length": 28,
+      "current_cycle_day": 20,
+      "current_phase": "luteal",
+      "health_conditions": [],
+      "current_symptoms": ["mood_swings", "acne"],
+      "preferences": ["wellness", "mental health", "skincare"]
+    }
+  ]
+}

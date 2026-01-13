@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Setup - YeneHealth{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 16px 16px 0 0;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .profile-header h3 {
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .section-divider {
+        display: flex;
+        align-items: center;
+        margin: 2rem 0 1.5rem;
+    }
+    
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    }
+    
+    .section-divider h5 {
+        margin: 0 1.5rem;
+        color: var(--primary);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .form-check {
+        padding: 0.75rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-check:hover {
+        background: #f3f4f6;
+    }
+    
+    .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+        margin-top: 0.15em;
+        cursor: pointer;
+    }
+    
+    .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+    
+    .form-check-label {
+        cursor: pointer;
+        margin-left: 0.5rem;
+        font-weight: 500;
+    }
+    
+    .female-section {
+        background: linear-gradient(135deg, rgba(236, 72, 153, 0.05) 0%, rgba(236, 72, 153, 0.1) 100%);
+        border: 2px solid rgba(236, 72, 153, 0.2);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .phase-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-block;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .phase-menstrual {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+    
+    .phase-follicular {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        color: white;
+    }
+    
+    .phase-ovulatory {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+    
+    .phase-luteal {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+    
+    .symptoms-grid, .conditions-grid, .goals-grid, .preferences-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 0.5rem;
+    }
+    
+    .metric-card {
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+    }
+    
+    .metric-card label {
+        font-size: 0.85rem;
+        color: var(--gray);
+        margin-bottom: 0.5rem;
+    }
+    
+    .metric-card input {
+        background: white;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-align: center;
+        color: var(--primary);
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 1.2rem 3rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border-radius: 12px;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+    
+    .text-pink {
+        color: #EC4899;
+    }
+    
+    .info-tooltip {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 18px;
+        font-size: 0.75rem;
+        margin-left: 0.5rem;
+        cursor: help;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-11">
+        <div class="card shadow-lg" style="border: none; border-radius: 16px;">
+            <div class="profile-header">
+                <h3><i class="fas fa-user-edit"></i> Complete Health Profile Setup</h3>
+                <p class="mb-0 mt-2" style="opacity: 0.9;">Help us personalize your health recommendations</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="POST" id="profileForm">
+                    <!-- Basic Information -->
+                    <div class="section-divider">
+                        <h5><i class="fas fa-id-card"></i> Basic Information</h5>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <label for="user_id" class="form-label">User ID <span class="info-tooltip" title="Leave blank for auto-generation">?</span></label>
+                            <input type="text" class="form-control" id="user_id" name="user_id" 
+                                   value="{{ user.id if user else '' }}" 
+                                   placeholder="Auto-generated">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                            <select class="form-select" id="gender" name="gender" required onchange="toggleGenderSections()">
+                                <option value="">Select Gender</option>
+                                <option value="male" {% if user and user.gender == 'male' %}selected{% endif %}>Male</option>
+                                <option value="female" {% if user and user.gender == 'female' %}selected{% endif %}>Female</option>
+                                <option value="other" {% if user and user.gender == 'other' %}selected{% endif %}>Other/Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="age" name="age" 
+                                   value="{{ user.age if user else 25 }}" required min="13" max="120">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="activity_level" class="form-label">Activity Level</label>
+                            <select class="form-select" id="activity_level" name="activity_level">
+                                <option value="sedentary" {% if user and user.activity_level == 'sedentary' %}selected{% endif %}>Sedentary</option>
+                                <option value="moderate" {% if user and user.activity_level == 'moderate' %}selected{% endif %}>Moderate</option>
+                                <option value="active" {% if user and user.activity_level == 'active' %}selected{% endif %}>Active</option>
+                                <option value="very_active" {% if user and user.activity_level == 'very_active' %}selected{% endif %}>Very Active</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Physical Measurements -->
+                    <div class="section-divider">
+                        <h5><i class="fas fa-ruler-combined"></i> Physical Measurements</h5>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="metric-card">
+                                <label for="height" class="form-label">Height (cm)</label>
+                                <input type="number" class="form-control" id="height" name="height" 
+                                       value="{{ user.height if user else 170 }}" min="100" max="250" step="0.1">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card">
+                                <label for="weight" class="form-label">Weight (kg)</label>
+                                <input type="number" class="form-control" id="weight" name="weight" 
+                                       value="{{ user.weight if user else 70 }}" min="30" max="300" step="0.1">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card">
+                                <label class="form-label">BMI</label>
+                                <input type="text" class="form-control" id="bmi" readonly 
+                                       value="{{ user.bmi if user else '---' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card">
+                                <label class="form-label">Health Status</label>
+                                <input type="text" class="form-control" id="health_status" readonly 
+                                       value="{{ user.get_health_status() if user else '---' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Female-Specific Section -->
+                    <div id="femaleSection" class="female-section" style="display: none;">
+                        <div class="section-divider">
+                            <h5 class="text-pink"><i class="fas fa-female"></i> Women's Health Information</h5>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Are you pregnant?</label>
+                                <select class="form-select" name="is_pregnant" id="is_pregnant" onchange="togglePregnancy()">
+                                    <option value="no" {% if user and not user.is_pregnant %}selected{% endif %}>No</option>
+                                    <option value="yes" {% if user and user.is_pregnant %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Are you breastfeeding?</label>
+                                <select class="form-select" name="is_breastfeeding">
+                                    <option value="no" {% if user and not user.is_breastfeeding %}selected{% endif %}>No</option>
+                                    <option value="yes" {% if user and user.is_breastfeeding %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Menopause Status</label>
+                                <select class="form-select" name="menopause_status" id="menopause_status" onchange="toggleMenstrual()">
+                                    <option value="pre" {% if user and user.menopause_status == 'pre' %}selected{% endif %}>Pre-menopause</option>
+                                    <option value="peri" {% if user and user.menopause_status == 'peri' %}selected{% endif %}>Peri-menopause</option>
+                                    <option value="post" {% if user and user.menopause_status == 'post' %}selected{% endif %}>Post-menopause</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div id="menstrualSection">
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <label for="cycle_length" class="form-label">Average Cycle Length (days)</label>
+                                    <input type="number" class="form-control" name="cycle_length" 
+                                           value="{{ user.cycle_length if user else 28 }}" min="21" max="40">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="cycle_day" class="form-label">Current Cycle Day</label>
+                                    <input type="number" class="form-control" id="cycle_day" name="cycle_day" 
+                                           value="{{ user.current_cycle_day if user else 1 }}" min="1" max="40">
+                                    <small class="text-muted">Day 1 = First day of last period</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Current Phase</label>
+                                    <div>
+                                        <span class="phase-badge phase-menstrual" id="currentPhase">calculating...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Female Symptoms -->
+                        <label class="form-label mb-3"><i class="fas fa-notes-medical"></i> Current Symptoms (Women)</label>
+                        <div class="symptoms-grid mb-4">
+                            {% set female_symptoms = {
+                                'cramps': 'Menstrual Cramps',
+                                'fatigue': 'Fatigue',
+                                'mood_swings': 'Mood Swings',
+                                'bloating': 'Bloating',
+                                'headache': 'Headache',
+                                'acne': 'Acne',
+                                'hot_flashes': 'Hot Flashes',
+                                'breast_tenderness': 'Breast Tenderness'
+                            } %}
+                            {% for symptom, label in female_symptoms.items() %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" 
+                                       id="symptom_{{ symptom }}" name="symptom_{{ symptom }}">
+                                <label class="form-check-label" for="symptom_{{ symptom }}">
+                                    {{ label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- General Symptoms -->
+                    <div id="generalSymptoms">
+                        <div class="section-divider">
+                            <h5><i class="fas fa-stethoscope"></i> Current Symptoms</h5>
+                        </div>
+                        <div class="symptoms-grid mb-4">
+                            {% set general_symptoms = {
+                                'fatigue': 'Fatigue',
+                                'headache': 'Headache',
+                                'stress': 'Stress',
+                                'insomnia': 'Insomnia',
+                                'back_pain': 'Back Pain',
+                                'joint_pain': 'Joint Pain',
+                                'digestive_issues': 'Digestive Issues',
+                                'muscle_pain': 'Muscle Pain'
+                            } %}
+                            {% for symptom, label in general_symptoms.items() %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" 
+                                       id="symptom_{{ symptom }}" name="symptom_{{ symptom }}">
+                                <label class="form-check-label" for="symptom_{{ symptom }}">
+                                    {{ label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Health Conditions -->
+                    <div class="section-divider">
+                        <h5><i class="fas fa-clipboard-list"></i> Health Conditions</h5>
+                    </div>
+                    <div class="conditions-grid mb-4">
+                        {% set conditions = {
+                            'diabetes': 'Diabetes',
+                            'hypertension': 'Hypertension',
+                            'high_bp': 'High Blood Pressure',
+                            'heart_disease': 'Heart Disease',
+                            'asthma': 'Asthma',
+                            'thyroid': 'Thyroid Disorder',
+                            'pcos': 'PCOS (Women)',
+                            'endometriosis': 'Endometriosis (Women)',
+                            'fibroids': 'Fibroids (Women)',
+                            'anemia': 'Anemia',
+                            'depression': 'Depression',
+                            'anxiety': 'Anxiety',
+                            'arthritis': 'Arthritis',
+                            'osteoporosis': 'Osteoporosis'
+                        } %}
+                        {% for condition, label in conditions.items() %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   id="condition_{{ condition }}" name="condition_{{ condition }}"
+                                   {% if condition in ['pcos', 'endometriosis', 'fibroids'] %}class="female-condition"{% endif %}>
+                            <label class="form-check-label" for="condition_{{ condition }}">
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Fitness Goals -->
+                    <div class="section-divider">
+                        <h5><i class="fas fa-dumbbell"></i> Fitness Goals</h5>
+                    </div>
+                    <div class="goals-grid mb-4">
+                        {% set goals = {
+                            'weight_loss': 'Weight Loss',
+                            'muscle_gain': 'Muscle Gain',
+                            'endurance': 'Improve Endurance',
+                            'flexibility': 'Increase Flexibility',
+                            'strength': 'Build Strength',
+                            'general_fitness': 'General Fitness',
+                            'stress_management': 'Stress Management',
+                            'better_sleep': 'Better Sleep'
+                        } %}
+                        {% for goal, label in goals.items() %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   id="goal_{{ goal }}" name="goal_{{ goal }}">
+                            <label class="form-check-label" for="goal_{{ goal }}">
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Medications & Allergies -->
+                    <div class="section-divider">
+                        <h5><i class="fas fa-pills"></i> Medical Information</h5>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="medications" class="form-label">Current Medications</label>
+                            <textarea class="form-control" id="medications" name="medications" rows="3" 
+                                    placeholder="Enter medications separated by commas">{{ user.medications|join(', ') if user and user.medications else '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="allergies" class="form-label">Allergies</label>
+                            <textarea class="form-control" id="allergies" name="allergies" rows="3" 
+                                    placeholder="Enter allergies separated by commas">{{ user.allergies|join(', ') if user and user.allergies else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Content Preferences -->
+                    <div class="section-divider">
+                        <h5><i class="fas fa-sliders-h"></i> Content Preferences</h5>
+                    </div>
+                    <div class="preferences-grid mb-5">
+                        {% set preferences = {
+                            'nutrition': 'Nutrition & Diet',
+                            'exercise': 'Exercise & Fitness',
+                            'wellness': 'General Wellness',
+                            'medical': 'Medical Information',
+                            'mental_health': 'Mental Health',
+                            'preventive_care': 'Preventive Care',
+                            'alternative_medicine': 'Alternative Medicine',
+                            'research': 'Latest Research'
+                        } %}
+                        {% for pref, label in preferences.items() %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   id="pref_{{ pref }}" name="pref_{{ pref }}">
+                            <label class="form-check-label" for="pref_{{ pref }}">
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-save"></i> Save Profile & Get Personalized Recommendations
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Toggle gender-specific sections
+function toggleGenderSections() {
+    const gender = document.getElementById('gender').value;
+    const femaleSection = document.getElementById('femaleSection');
+    const generalSymptoms = document.getElementById('generalSymptoms');
+    const femaleConditions = document.querySelectorAll('.female-condition');
+    
+    if (gender === 'female') {
+        femaleSection.style.display = 'block';
+        generalSymptoms.style.display = 'none';
+        femaleConditions.forEach(el => el.parentElement.parentElement.style.display = 'block');
+    } else {
+        femaleSection.style.display = 'none';
+        generalSymptoms.style.display = 'block';
+        femaleConditions.forEach(el => {
+            el.checked = false;
+            el.parentElement.parentElement.style.display = 'none';
+        });
+    }
+}
+
+function togglePregnancy() {
+    const isPregnant = document.getElementById('is_pregnant').value;
+    const menstrualSection = document.getElementById('menstrualSection');
+    menstrualSection.style.display = isPregnant === 'yes' ? 'none' : 'block';
+}
+
+function toggleMenstrual() {
+    const menoStatus = document.getElementById('menopause_status').value;
+    const menstrualSection = document.getElementById('menstrualSection');
+    menstrualSection.style.display = menoStatus === 'post' ? 'none' : 'block';
+}
+
+function calculateBMI() {
+    const height = parseFloat(document.getElementById('height').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+    
+    if (height && weight) {
+        const heightM = height / 100;
+        const bmi = (weight / (heightM * heightM)).toFixed(1);
+        document.getElementById('bmi').value = bmi;
+        
+        let status = '';
+        if (bmi < 18.5) status = 'Underweight';
+        else if (bmi < 25) status = 'Healthy';
+        else if (bmi < 30) status = 'Overweight';
+        else status = 'Obese';
+        
+        document.getElementById('health_status').value = status;
+    }
+}
+
+function calculatePhase() {
+    const day = parseInt(document.getElementById('cycle_day').value);
+    const badge = document.getElementById('currentPhase');
+    let phase = 'menstrual';
+    
+    if (day <= 7) phase = 'menstrual';
+    else if (day <= 14) phase = 'follicular';
+    else if (day <= 16) phase = 'ovulatory';
+    else phase = 'luteal';
+    
+    badge.textContent = phase.charAt(0).toUpperCase() + phase.slice(1);
+    badge.className = 'phase-badge phase-' + phase;
+}
+
+document.getElementById('height').addEventListener('input', calculateBMI);
+document.getElementById('weight').addEventListener('input', calculateBMI);
+document.getElementById('cycle_day').addEventListener('input', calculatePhase);
+
+window.onload = function() {
+    toggleGenderSections();
+    calculateBMI();
+    if (document.getElementById('gender').value === 'female') {
+        calculatePhase();
+        togglePregnancy();
+        toggleMenstrual();
+    }
+};
+</script>
+{% endblock %}

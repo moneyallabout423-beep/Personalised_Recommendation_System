@@ -1,0 +1,569 @@
+{% extends "base.html" %}
+
+{% block title %}Your Recommendations - YeneHealth{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    
+    .page-header h2 {
+        margin: 0 0 0.5rem 0;
+        font-weight: 700;
+    }
+    
+    .user-status-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 2px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+    
+    .user-status-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+    }
+    
+    .status-section {
+        padding: 1rem;
+        border-right: 2px solid #e5e7eb;
+    }
+    
+    .status-section:last-child {
+        border-right: none;
+    }
+    
+    .status-section strong {
+        display: block;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .article-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        position: relative;
+    }
+    
+    .article-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .article-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+    }
+    
+    .article-card .card-body {
+        padding: 2rem;
+        padding-left: 2.5rem;
+    }
+    
+    .card-title {
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+    
+    .match-badge {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-right: 0.3rem;
+        margin-bottom: 0.3rem;
+        display: inline-block;
+    }
+    
+    .bg-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+    
+    .bg-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    }
+    
+    .bg-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    }
+    
+    .bg-pink {
+        background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important;
+    }
+    
+    .bg-purple {
+        background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%) !important;
+    }
+    
+    .bg-info {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+    }
+    
+    .bg-secondary {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
+    }
+    
+    .article-meta {
+        color: var(--gray);
+        font-size: 0.9rem;
+        line-height: 1.8;
+    }
+    
+    .article-meta i {
+        color: var(--primary);
+        margin-right: 0.3rem;
+    }
+    
+    .feedback-btn {
+        border: 2px solid;
+        border-radius: 10px;
+        padding: 0.5rem 1.2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .feedback-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .feedback-btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .feedback-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-outline-success {
+        border-color: #10b981;
+        color: #10b981;
+    }
+    
+    .btn-outline-success:hover {
+        background: #10b981;
+        border-color: #10b981;
+        color: white;
+    }
+    
+    .btn-outline-danger {
+        border-color: #ef4444;
+        color: #ef4444;
+    }
+    
+    .btn-outline-danger:hover {
+        background: #ef4444;
+        border-color: #ef4444;
+        color: white;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.5rem 1.2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-outline-secondary {
+        border: 2px solid var(--gray);
+        color: var(--gray);
+        border-radius: 10px;
+        padding: 0.5rem 1.2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: var(--gray);
+        border-color: var(--gray);
+        color: white;
+    }
+    
+    .btn-outline-primary {
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        background: white;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-primary:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .refresh-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    
+    .refresh-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+    
+    .no-articles-card {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+        border: 2px solid rgba(239, 68, 68, 0.3);
+        border-radius: 16px;
+        padding: 3rem;
+        text-align: center;
+    }
+    
+    .no-articles-card h4 {
+        color: #dc2626;
+        margin-bottom: 1rem;
+    }
+    
+    .no-articles-card .btn-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.8rem 2rem;
+        border-radius: 10px;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .article-card {
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+    
+    .article-card:nth-child(1) { animation-delay: 0.1s; }
+    .article-card:nth-child(2) { animation-delay: 0.2s; }
+    .article-card:nth-child(3) { animation-delay: 0.3s; }
+    .article-card:nth-child(4) { animation-delay: 0.4s; }
+    .article-card:nth-child(5) { animation-delay: 0.5s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="fas fa-book-reader"></i> Your Personalized Health Articles</h2>
+            <p class="mb-0" style="opacity: 0.9;">
+                <strong>{{ user.gender|capitalize }}</strong> | Age: <strong>{{ user.age }}</strong> | 
+                BMI: <strong>{{ user.bmi }}</strong> (<strong>{{ user.get_health_status()|capitalize }}</strong>)
+            </p>
+        </div>
+        <a href="{{ url_for('frontend.profile') }}" class="btn btn-outline-primary">
+            <i class="fas fa-user-cog"></i> Update Profile
+        </a>
+    </div>
+</div>
+
+<!-- User Status Card -->
+<div class="user-status-card">
+    <div class="row">
+        <!-- Basic Info -->
+        <div class="col-md-3 status-section">
+            <strong><i class="fas fa-user"></i> Profile</strong>
+            <div>{{ user.gender|capitalize }}, {{ user.age }} years</div>
+            <div>Height: {{ user.height }}cm | Weight: {{ user.weight }}kg</div>
+            <div>Activity: {{ user.activity_level|replace('_', ' ')|capitalize }}</div>
+        </div>
+        
+        <!-- Female-specific or General Health -->
+        {% if user.gender == 'female' %}
+        <div class="col-md-3 status-section">
+            <strong><i class="fas fa-female"></i> Women's Health</strong>
+            {% if user.is_pregnant %}
+                <span class="badge bg-pink">Pregnant</span>
+            {% elif user.current_phase %}
+                <div>Phase: <span class="badge bg-{{ 'danger' if user.current_phase == 'menstrual' else 'info' if user.current_phase == 'follicular' else 'success' if user.current_phase == 'ovulatory' else 'warning' }}">
+                    {{ user.current_phase|capitalize }}
+                </span></div>
+                <div>Day {{ user.current_cycle_day }}/{{ user.cycle_length }}</div>
+            {% endif %}
+            {% if user.menopause_status != 'pre' %}
+                <div><span class="badge bg-purple">{{ user.menopause_status|capitalize }}-menopause</span></div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="col-md-3 status-section">
+            <strong><i class="fas fa-heartbeat"></i> Health Status</strong>
+            <div>BMI: {{ user.bmi }} ({{ user.get_health_status()|capitalize }})</div>
+            {% if user.fitness_goals %}
+                <div class="mt-2">
+                    {% for goal in user.fitness_goals[:2] %}
+                        <span class="badge bg-success">{{ goal|replace('_', ' ')|capitalize }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Symptoms -->
+        <div class="col-md-3 status-section">
+            <strong><i class="fas fa-notes-medical"></i> Symptoms</strong>
+            {% if user.current_symptoms %}
+                <div>
+                    {% for symptom in user.current_symptoms[:3] %}
+                        <span class="badge bg-secondary">{{ symptom|replace('_', ' ')|capitalize }}</span>
+                    {% endfor %}
+                </div>
+                {% if user.current_symptoms|length > 3 %}
+                    <div class="mt-1"><span class="badge bg-secondary">+{{ user.current_symptoms|length - 3 }} more</span></div>
+                {% endif %}
+            {% else %}
+                <div class="text-muted">None reported</div>
+            {% endif %}
+        </div>
+        
+        <!-- Conditions -->
+        <div class="col-md-3 status-section">
+            <strong><i class="fas fa-clipboard-list"></i> Conditions</strong>
+            {% if user.health_conditions %}
+                <div>
+                    {% for condition in user.health_conditions[:3] %}
+                        <span class="badge bg-info">{{ condition|replace('_', ' ')|upper }}</span>
+                    {% endfor %}
+                </div>
+                {% if user.health_conditions|length > 3 %}
+                    <div class="mt-1"><span class="badge bg-info">+{{ user.health_conditions|length - 3 }} more</span></div>
+                {% endif %}
+            {% else %}
+                <div class="text-muted">None reported</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Article Recommendations -->
+<div class="row" id="articlesContainer">
+    {% if articles %}
+        {% for article in articles %}
+        <div class="col-md-12 mb-4">
+            <div class="card article-card" data-article-id="{{ article.id }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h4 class="card-title mb-0" style="flex: 1;">{{ article.title|truncate(100) }}</h4>
+                        <span class="match-badge ms-3">
+                            {{ (article.score * 100)|round|int }}% Match
+                        </span>
+                    </div>
+                    
+                    <!-- Category and Relevance Tags -->
+                    <div class="mb-3">
+                        {% if article.category %}
+                        <span class="badge bg-primary">{{ article.category|capitalize }}</span>
+                        {% endif %}
+                        
+                        {% if article.relevance_tags %}
+                            {% for tag in article.relevance_tags[:3] %}
+                            <span class="badge bg-warning">{{ tag }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <p class="card-text text-muted mb-3" style="line-height: 1.6;">
+                        {{ article.abstract|truncate(300) if article.abstract else 'No abstract available' }}
+                    </p>
+                    
+                    <div class="article-meta mb-4">
+                        {% if article.authors %}
+                        <div>
+                            <i class="fas fa-user-edit"></i> 
+                            {{ article.authors[:3]|join(', ') }}{% if article.authors|length > 3 %} et al.{% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if article.journal %}
+                        <div>
+                            <i class="fas fa-newspaper"></i> {{ article.journal }}
+                        </div>
+                        {% endif %}
+                        
+                        {% if article.keywords %}
+                        <div class="mt-2">
+                            {% for keyword in article.keywords[:5] %}
+                            <span class="badge bg-light text-dark" style="border: 1px solid #e5e7eb;">{{ keyword }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-success feedback-btn" 
+                                    data-article-id="{{ article.id }}" data-feedback="like">
+                                <i class="fas fa-thumbs-up"></i> Helpful
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger feedback-btn" 
+                                    data-article-id="{{ article.id }}" data-feedback="dislike">
+                                <i class="fas fa-thumbs-down"></i> Not Helpful
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <a href="{{ url_for('frontend.view_article', article_id=article.id) }}" 
+                               class="btn btn-primary btn-sm">
+                                <i class="fas fa-book-open"></i> Read More
+                            </a>
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/{{ article.id }}" 
+                               target="_blank" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-external-link-alt"></i> PubMed
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="no-articles-card">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h4>No recommendations available</h4>
+                <p class="mb-4">Please make sure your profile is complete and try again.</p>
+                <a href="{{ url_for('frontend.profile') }}" class="btn btn-warning">
+                    <i class="fas fa-user-cog"></i> Update Profile
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Refresh Button -->
+<div class="text-center mt-5 mb-4">
+    <button id="refreshBtn" class="refresh-btn">
+        <i class="fas fa-sync-alt"></i> Get New Recommendations
+    </button>
+</div>
+
+<script>
+// Handle feedback buttons
+document.querySelectorAll('.feedback-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const articleId = this.dataset.articleId;
+        const feedbackType = this.dataset.feedback;
+        
+        try {
+            const response = await fetch('/feedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    article_id: articleId,
+                    feedback_type: feedbackType
+                })
+            });
+            
+            if (response.ok) {
+                this.classList.add('active');
+                this.innerHTML = feedbackType === 'like' ? 
+                    '<i class="fas fa-check"></i> Thanks!' : 
+                    '<i class="fas fa-check"></i> Noted';
+                
+                const card = this.closest('.article-card');
+                card.querySelectorAll('.feedback-btn').forEach(b => b.disabled = true);
+                
+                // Show success animation
+                const icon = this.querySelector('i');
+                icon.style.animation = 'bounce 0.5s ease';
+            }
+        } catch (error) {
+            console.error('Error submitting feedback:', error);
+            alert('Failed to submit feedback. Please try again.');
+        }
+    });
+});
+
+// Refresh recommendations
+document.getElementById('refreshBtn').addEventListener('click', function() {
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+    this.disabled = true;
+    
+    setTimeout(() => {
+        window.location.reload();
+    }, 500);
+});
+
+// Add bounce animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes bounce {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
